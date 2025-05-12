@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.DS_Store
+# матеріали чергування (алерт, чат інциденту); у git не потрапляють
+handouts/

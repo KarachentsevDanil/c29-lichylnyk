@@ -1,0 +1,20 @@
+{
+  "name": "@lichylnyk/payments",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx watch src/server.ts",
+    "start": "node --require @lichylnyk/telemetry/register dist/server.js",
+    "db:migrate": "node dist/migrate.js",
+    "db:generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@lichylnyk/telemetry": "1.0.0",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.7",
+    "pg": "8.23.1",
+    "pino": "10.4.0"
+  }
+}

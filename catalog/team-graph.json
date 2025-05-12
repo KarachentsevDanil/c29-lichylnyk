@@ -1,0 +1,11 @@
+{
+  "teams": {
+    "payments":     { "name": "Платежі",    "oncall": "#oncall-payments" },
+    "integrations": { "name": "Інтеграції", "oncall": "#oncall-integrations" }
+  },
+  "services": {
+    "payments":    { "team": "payments",     "repoPath": "services/payments",    "dependsOn": ["provider-gw", "postgres"] },
+    "provider-gw": { "team": "integrations", "repoPath": "services/provider-gw", "dependsOn": ["svitloenerho (зовнішній)", "postgres"] },
+    "receipts":    { "team": "payments",     "repoPath": "services/receipts",    "dependsOn": ["postgres"] }
+  }
+}
