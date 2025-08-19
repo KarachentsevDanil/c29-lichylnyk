@@ -1,6 +1,7 @@
 import Fastify, { LogController, type FastifyInstance } from "fastify";
 import { charge, type ChargeDeps, type ChargeResult } from "./charge";
 import { events } from "./log";
+import { runWithPoolWait, type PoolWait } from "./pool-wait";
 import { PROVIDER, ProviderError } from "./provider-client";
 import { formatPaymentId } from "./repo";
 
@@ -48,13 +49,16 @@ export function buildApp(deps: ChargeDeps, { logger = true } = {}): FastifyInsta
 
   app.post<{ Body: ChargeBody }>("/charge", { schema: chargeSchema }, async (req, reply) => {
     const body = req.body;
+    const poolWait: PoolWait = { ms: 0 };
     let outcome: Outcome = "error";
     let result: ChargeResult | undefined;
     let failed: ProviderError | undefined;
     try {
-      result = await charge(
-        { billId: body.bill_id, amountKop: body.amount_kop, idempotencyKey: body.idempotency_key },
-        deps,
+      result = await runWithPoolWait(poolWait, () =>
+        charge(
+          { billId: body.bill_id, amountKop: body.amount_kop, idempotencyKey: body.idempotency_key },
+          deps,
+        ),
       );
       outcome = "ok";
       return { payment_id: formatPaymentId(result.paymentId), status: result.status };
@@ -71,6 +75,8 @@ export function buildApp(deps: ChargeDeps, { logger = true } = {}): FastifyInsta
         {
           outcome,
           provider: PROVIDER,
+          pool_wait_ms: Math.round(poolWait.ms),
+          provider_ms: result?.providerMs ?? failed?.providerMs ?? null,
           payment_id: paymentId === undefined ? null : formatPaymentId(paymentId),
           account: body.account,
           customer_phone: body.customer_phone,

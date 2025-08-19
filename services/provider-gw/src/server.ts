@@ -1,7 +1,10 @@
 import { buildApp } from "./app";
 import { db, pool } from "./db";
+import { measurePoolWait } from "./pool-wait";
 import { svitloenerhoClient } from "./provider-client";
 import { paymentsRepo } from "./repo";
+
+measurePoolWait(pool);
 
 const app = buildApp({
   db: paymentsRepo(db),

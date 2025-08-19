@@ -40,7 +40,7 @@ describe("POST /charge", () => {
     expect(res.json()).toEqual({ payment_id: "p_500001", status: "succeeded" });
   });
 
-  it("пише один рядок charge з outcome і полями клієнта", async () => {
+  it("пише один рядок charge з outcome, таймінгами й полями клієнта", async () => {
     const info = vi.spyOn(events, "info");
     const app = buildApp({ db: repo(), providerClient: provider(ok) }, { logger: false });
     await charge(app);
@@ -49,6 +49,8 @@ describe("POST /charge", () => {
       expect.objectContaining({
         outcome: "ok",
         provider: "svitloenerho",
+        pool_wait_ms: 0,
+        provider_ms: 1280,
         payment_id: "p_500001",
         account: body.account,
         customer_phone: body.customer_phone,
@@ -67,7 +69,7 @@ describe("POST /charge", () => {
     const app = buildApp({ db: repo(), providerClient: failing }, { logger: false });
     const res = await charge(app);
     expect(res.statusCode).toBe(502);
-    expect(info.mock.calls[0][0]).toMatchObject({ outcome: "provider_error", payment_id: "p_500001" });
+    expect(info.mock.calls[0][0]).toMatchObject({ outcome: "provider_error", provider_ms: 40, payment_id: "p_500001" });
   });
 
   it("без обов'язкових полів → 400", async () => {
