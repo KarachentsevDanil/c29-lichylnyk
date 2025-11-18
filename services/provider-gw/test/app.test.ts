@@ -72,6 +72,18 @@ describe("POST /charge", () => {
     expect(info.mock.calls[0][0]).toMatchObject({ outcome: "provider_error", provider_ms: 40, payment_id: "p_500001" });
   });
 
+  it("таймаут пулу → 500 і outcome pool_timeout", async () => {
+    const info = vi.spyOn(events, "info");
+    const timeout = repo(async () => {
+      throw new Error("timeout exceeded when trying to connect");
+    });
+    const app = buildApp({ db: timeout, providerClient: provider(ok) }, { logger: false });
+    const res = await charge(app);
+    expect(res.statusCode).toBe(500);
+    expect(res.json()).toEqual({ error: "pool_timeout" });
+    expect(info.mock.calls[0][0]).toMatchObject({ outcome: "pool_timeout", provider_ms: null, payment_id: null });
+  });
+
   it("без обов'язкових полів → 400", async () => {
     const app = buildApp({ db: repo(), providerClient: provider(ok) }, { logger: false });
     const res = await charge(app, { bill_id: "b_000042" });

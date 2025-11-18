@@ -31,7 +31,14 @@ const chargeSchema = {
   },
 } as const;
 
-type Outcome = "ok" | "provider_error" | "error";
+type Outcome = "ok" | "pool_timeout" | "provider_error" | "error";
+
+function isPoolTimeout(err: unknown): boolean {
+  for (let e: unknown = err; e instanceof Error; e = e.cause) {
+    if (e.message.includes("timeout exceeded when trying to connect")) return true;
+  }
+  return false;
+}
 
 export function buildApp(deps: ChargeDeps, { logger = true } = {}): FastifyInstance {
   // У stdout — старт і помилки, без рядків на кожен запит.
@@ -63,6 +70,10 @@ export function buildApp(deps: ChargeDeps, { logger = true } = {}): FastifyInsta
       outcome = "ok";
       return { payment_id: formatPaymentId(result.paymentId), status: result.status };
     } catch (err) {
+      if (isPoolTimeout(err)) {
+        outcome = "pool_timeout";
+        return reply.code(500).send({ error: "pool_timeout" });
+      }
       if (err instanceof ProviderError) {
         outcome = "provider_error";
         failed = err;
