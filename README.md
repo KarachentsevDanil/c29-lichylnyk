@@ -64,6 +64,7 @@ PGDATABASE=provider_gw npm start       # node --require @lichylnyk/telemetry/reg
 | `PORT` | усі | порт HTTP |
 | `PROVIDER_GW_URL` | `payments` | адреса `provider-gw` |
 | `SVITLOENERHO_URL` | `provider-gw` | адреса API «Світлоенерго» |
+| `PG_POOL_MAX` | `provider-gw` | розмір пулу з'єднань з Postgres, за замовчуванням 8 |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | усі | куди слати телеметрію (OTLP/HTTP) |
 | `OTEL_SERVICE_NAME`, `OTEL_RESOURCE_ATTRIBUTES` | усі | ім'я сервісу й атрибути ресурсу; в образі `OTEL_SERVICE_NAME` уже задано |
 | `SERVICE_VERSION` | усі | `service.version` у телеметрії; образ отримує його з `--build-arg` |
