@@ -2,7 +2,7 @@ import Fastify, { LogController, type FastifyInstance } from "fastify";
 import { events } from "./log";
 import { renderPdf } from "./pdf";
 import type { ReceiptsRepo } from "./receipts-repo";
-import { receiptLines, TEMPLATE } from "./template";
+import { receiptLines, receiptNumber, TEMPLATE } from "./template";
 
 export interface AppDeps {
   receipts: ReceiptsRepo;
@@ -31,7 +31,10 @@ export function buildApp({ receipts }: AppDeps, { logger = true } = {}): Fastify
     const receipt = await receipts.issue(match[1]);
     const pdf = renderPdf(receiptLines(receipt));
     events.info({ payment_id: receipt.paymentId, template: TEMPLATE }, "receipt rendered");
-    return reply.type("application/pdf").send(pdf);
+    return reply
+      .type("application/pdf")
+      .header("content-disposition", `inline; filename="${receiptNumber(receipt)}.pdf"`)
+      .send(pdf);
   });
 
   return app;

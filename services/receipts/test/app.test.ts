@@ -22,6 +22,11 @@ describe("GET /receipts/:file", () => {
     expect(res.rawPayload.subarray(0, 8).toString("latin1")).toBe("%PDF-1.4");
   });
 
+  it("називає файл номером квитанції", async () => {
+    const res = await get("/receipts/p_500001.pdf");
+    expect(res.headers["content-disposition"]).toBe('inline; filename="R-100007.pdf"');
+  });
+
   it("пише receipt rendered з платежем і шаблоном", async () => {
     const info = vi.spyOn(events, "info");
     await get("/receipts/p_500001.pdf");
