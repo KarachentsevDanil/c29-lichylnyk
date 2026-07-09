@@ -21,7 +21,7 @@ const chargeSchema = {
     required: ["bill_id", "amount_kop", "idempotency_key", "account", "customer_phone", "address"],
     properties: {
       bill_id: { type: "string", minLength: 1 },
-      amount_kop: { type: "integer" },
+      amount_kop: { type: "integer", minimum: 1 },
       idempotency_key: { type: "string", minLength: 1 },
       account: { type: "string" },
       customer_phone: { type: "string" },

@@ -89,4 +89,10 @@ describe("POST /charge", () => {
     const res = await charge(app, { bill_id: "b_000042" });
     expect(res.statusCode).toBe(400);
   });
+
+  it("сума 0 → 400", async () => {
+    const app = buildApp({ db: repo(), providerClient: provider(ok) }, { logger: false });
+    const res = await charge(app, { ...body, amount_kop: 0 });
+    expect(res.statusCode).toBe(400);
+  });
 });
