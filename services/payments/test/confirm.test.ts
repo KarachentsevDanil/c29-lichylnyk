@@ -75,4 +75,16 @@ describe("POST /payments/confirm", () => {
     const res = await confirm(providerGw(async () => ({ payment_id: "p_500002", status: "declined" })));
     expect(res.statusCode).toBe(402);
   });
+
+  it("часткова оплата списує вказану суму", async () => {
+    const gw = providerGw();
+    const res = await confirm(gw, { ...body, amount: 120.5 });
+    expect(res.statusCode).toBe(200);
+    expect(gw.charge).toHaveBeenCalledWith(expect.objectContaining({ amount_kop: 12_050 }));
+  });
+
+  it("сума більша за рахунок → 400", async () => {
+    const res = await confirm(providerGw(), { ...body, amount: 450.01 });
+    expect(res.statusCode).toBe(400);
+  });
 });
