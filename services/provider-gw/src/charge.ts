@@ -10,8 +10,10 @@ export interface ChargeDeps {
 }
 
 export async function charge(req: ChargeRequest, { db, providerClient }: ChargeDeps): Promise<ChargeResult> {
-  const payment = await db.insertPayment(req);
-  const res = await providerClient.charge(payment);
-  await db.updatePayment(payment.id, res.status);
-  return res;
+  return db.transaction(async (tx) => {
+    const payment = await tx.insertPayment(req);
+    const res = await providerClient.charge(payment);
+    await tx.updatePayment(payment.id, res.status);
+    return res;
+  });
 }
