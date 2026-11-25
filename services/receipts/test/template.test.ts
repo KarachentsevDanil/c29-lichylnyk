@@ -11,6 +11,12 @@ describe("receiptLines", () => {
     expect(lines).toContain("Issued: 2026-11-02");
   });
 
+  it("починається із заголовка й закінчується приміткою про постачальника", () => {
+    const lines = receiptLines(receipt);
+    expect(lines.slice(0, 2)).toEqual(["LICHYLNYK", "Payment receipt"]);
+    expect(lines.at(-1)).toMatch(/^Paid to Svitloenerho\./);
+  });
+
   it("лише ASCII", () => {
     expect(receiptLines(receipt).join("\n")).toMatch(/^[\x20-\x7e\n]*$/);
   });
